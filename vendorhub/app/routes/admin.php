@@ -85,6 +85,10 @@ route('POST', '/admin/order', function () {
 });
 
 $adminBack = function (string $tab, ?string $err, string $done, string $extra = ''): never {
+    if ($tab === 'settings' && $extra === '') {
+        parse_str((string) parse_url((string) ($_SERVER['HTTP_REFERER'] ?? ''), PHP_URL_QUERY), $rq);
+        if (preg_match('/^[a-z]{3,12}$/', (string) ($rq['s'] ?? ''))) $extra = '&s=' . $rq['s'];
+    }
     redirect('/admin?tab=' . $tab . $extra, $err ?? $done, $err ? 'error' : 'ok');
 };
 

@@ -39,7 +39,10 @@
     if (t) { e.preventDefault(); openSheet(t.getAttribute('data-sheet')); return; }
     var c = e.target.closest ? e.target.closest('[data-sheet-close]') : null;
     if (c) { var d = c.closest('dialog'); if (d) d.close(); return; }
-    if (e.target.classList && e.target.classList.contains('sheet')) e.target.close();
+    if (e.target.classList && e.target.classList.contains('sheet')) { e.target.close(); return; }
+    // choosing a page from a sheet closes it, so the page shows instead of sitting under it
+    var l = e.target.closest ? e.target.closest('dialog.sheet a[href]') : null;
+    if (l) { var dl = l.closest('dialog'); if (dl) setTimeout(function () { dl.close(); }, 0); }
   });
 
   // ---------- switches that save by themselves ----------
@@ -132,6 +135,7 @@
       return true;
     }
     document.title = doc.title;
+    document.querySelectorAll('dialog.sheet[open]').forEach(function (o) { o.close(); });
     var keep = ['locked', 'bal-off'].filter(function (c) { return body.classList.contains(c); });
     body.className = doc.body.className + (keep.length ? ' ' + keep.join(' ') : '');
     if (doc.body.hasAttribute('data-refresh')) body.setAttribute('data-refresh', '1'); else body.removeAttribute('data-refresh');

@@ -1236,3 +1236,27 @@ form+.biz-row,.sheet-b form:has(.biz-row){margin:0 0 8px}
   body.app-desk-mode .app-nav a,body.app-desk-mode .app-nav button{height:40px}
 }
 @media(min-width:900px){body.app-desk-mode .app-back{display:none}}
+
+/* settings on phones: one section at a time, wide tables scroll inside their card */
+body.app .table-wrap.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+body.app .table-wrap.scroll table{min-width:640px}
+body.app-desk-mode .card.set,body.app-desk-mode form.card{max-width:none}
+body.app-desk-mode .app-main h2{font-size:1.02rem;margin:22px 0 10px}
+
+/* admin sidebar in the primary colour */
+@media(min-width:900px){
+  body.app-desk-mode .app-side{background:var(--accent);border-right:0;color:#fff}
+  body.app-desk-mode .app-logo,body.app-desk-mode .app-logo .brand-name{color:#fff}
+  body.app-desk-mode .app-logo .brand-name i{color:rgba(255,255,255,.7)}
+  body.app-desk-mode .app-logo::after{background:rgba(255,255,255,.18);color:#fff}
+  body.app-desk-mode .app-nav a,body.app-desk-mode .app-nav button{color:rgba(255,255,255,.8)}
+  body.app-desk-mode .app-nav a:hover,body.app-desk-mode .app-nav button:hover{background:rgba(255,255,255,.12);color:#fff}
+  body.app-desk-mode .app-nav a.on{background:#fff;color:var(--accent-text)}
+  body.app-desk-mode .app-nav .nav-h{color:#fff;opacity:.55}
+  body.app-desk-mode .app-nav .badge-count{background:#fff;color:var(--accent-text)}
+  body.app-desk-mode .app-me{background:rgba(255,255,255,.14);color:#fff}
+  body.app-desk-mode .app-me .icon-btn{color:#fff}
+  body.app-desk-mode .app-me .avatar{background:#fff;color:var(--accent-text)}
+  body.app .app-side .app-nav:hover{scrollbar-color:rgba(255,255,255,.45) transparent}
+  body.app .app-side .app-nav:hover::-webkit-scrollbar-thumb{background:rgba(255,255,255,.45)}
+}

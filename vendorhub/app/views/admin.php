@@ -300,8 +300,8 @@ endif; ?>
   <?php if (!$items): ?><tr><td colspan="4" class="muted">Nothing recorded yet.</td></tr><?php endif; ?></tbody></table></div>
 <?php endif; ?>
 
-<?php if ($tab === 'settings'): ?>
-  <nav class="chips" aria-label="Settings sections"><a class="chip" href="#s-general">General</a><a class="chip" href="#s-assistant">Assistant</a><a class="chip" href="#s-email">Email</a><a class="chip" href="#s-phone">Phone app</a><a class="chip" href="#s-levels">Seller levels</a><a class="chip" href="#s-paystack">Paystack</a><a class="chip" href="#s-backup">Backup</a><a class="chip" href="#s-connect">Marketplace link</a></nav>
+<?php if ($tab === 'settings'): $sec = (string) ($_GET['s'] ?? 'general'); $secs = ['general' => 'General', 'email' => 'Email', 'phone' => 'Phone app', 'levels' => 'Seller levels', 'paystack' => 'Paystack', 'backup' => 'Backup', 'connect' => 'Marketplace link']; if (!isset($secs[$sec])) $sec = 'general'; $sp = []; foreach ($secs as $k => $l) $sp[$k] = [$l, '/admin?tab=settings&s=' . $k, 0]; echo app_pills($sp, $sec); ?>
+<?php if ($sec === 'general'): ?>
   <form method="post" action="/admin/settings" class="card set" style="max-width:640px" data-keep><?= csrf_field() ?>
     <h3 id="s-general" style="margin-top:0">Money</h3>
     <div class="grid g2"><?= f_text('commission_percent', 'Marketplace commission (%)', (string) setting('commission_percent', '10'), null, ['inputmode' => 'decimal']) ?><?= f_text('payout_hold_days', 'Payout hold (days)', (string) setting('payout_hold_days', '7'), null, ['inputmode' => 'numeric', 'hint' => 'Sales become withdrawable after this many days.']) ?>
@@ -319,6 +319,8 @@ endif; ?>
     <?php if ((string) setting('ai_last_error', '') !== ''): ?><p class="flash flash-error">Last problem reaching an assistant service: <?= e((string) setting('ai_last_error', '')) ?></p><?php endif; ?>
     <div class="row"><button class="btn">Save settings</button><button class="btn btn-outline" type="submit" formaction="/admin/assistant-test" formnovalidate>Save and test the assistant</button></div>
   </form>
+<?php endif; ?>
+<?php if ($sec === 'email'): ?>
   <h2 id="s-email">Email sending (SMTP) <?= help('Makes order, payout and password emails reach inboxes instead of spam. Use a service such as Brevo (free tier) or your own mail account. Leave the server blank to use your host\'s built-in mail. On Brevo: the server, port and login are on its SMTP & API page, and the password is an SMTP key you create there (not your account password).') ?></h2>
   <form method="post" action="/admin/email" class="card set" style="max-width:640px" data-keep><?= csrf_field() ?>
     <div class="grid g2"><?= f_text('smtp_host', 'SMTP server', (string) setting('smtp_host', ''), null, ['placeholder' => 'smtp-relay.brevo.com']) ?><?= f_text('smtp_port', 'Port', (string) setting('smtp_port', '587'), null, ['inputmode' => 'numeric', 'hint' => '587 for TLS, 465 for SSL.']) ?>
@@ -328,6 +330,8 @@ endif; ?>
     <?php if (setting('smtp_pass', '') !== ''): ?><label class="check"><input type="checkbox" name="smtp_clear" value="yes"><span>Remove the saved password</span></label><?php endif; ?>
     <div class="row"><button class="btn" name="action" value="save">Save email settings</button><button class="btn btn-outline" name="action" value="test" formnovalidate>Send me a test email</button></div>
   </form>
+<?php endif; ?>
+<?php if ($sec === 'phone'): ?>
   <h2 id="s-phone">Phone app notifications (Firebase) <?= help('Sends new orders, messages and alerts to phones through the Android app. In the Firebase console open Project settings → Service accounts → Generate new private key, then paste the whole file here.') ?></h2>
   <form method="post" action="/admin/push" class="card set" style="max-width:640px" data-keep><?= csrf_field() ?>
     <?php $pa = push_account(); ?>
@@ -337,10 +341,12 @@ endif; ?>
     <div class="row"><button class="btn" name="action" value="save">Save</button><?php if ($pa): ?><button class="btn btn-outline" name="action" value="test" formnovalidate>Send me a test notification</button><?php endif; ?></div>
   </form>
   <p><a class="btn btn-outline" href="/admin/health">Run system check</a> <?= help('Checks PHP, the database, folders, HTTPS, email and the marketplace connection.') ?></p>
+<?php endif; ?>
+<?php if ($sec === 'levels'): ?>
   <h2 id="s-levels">Seller levels <?= help('Sellers earn Bronze, Silver, Gold and Blue from the last 90 days. The badge and marketplace placement always apply. Perks (commission points off, payout days sooner) are optional: leave them at 0 to start and raise them later as a reward.') ?></h2>
   <?php $rules = level_rules(); ?>
   <form method="post" action="/admin/level-rules" data-keep class="card" style="max-width:900px"><?= csrf_field() ?>
-    <div class="table-wrap"><table><thead><tr><th>Level</th><th>Delivered orders</th><th>Max returns %</th><th>Packed in 48h %</th><th>Min rating</th><th>Ratings needed</th><th>Commission points off</th><th>Payout days sooner</th></tr></thead><tbody>
+    <div class="table-wrap scroll"><table><thead><tr><th>Level</th><th>Delivered orders</th><th>Max returns %</th><th>Packed in 48h %</th><th>Min rating</th><th>Ratings needed</th><th>Commission points off</th><th>Payout days sooner</th></tr></thead><tbody>
     <?php foreach ($rules as $lv => $r): ?><tr><td><?= level_badge($lv) ?></td>
       <?php foreach (['orders', 'returns', 'dispatch', 'rating', 'min_ratings', 'commission_off', 'hold_off'] as $k): ?><td><input name="lv[<?= e($lv) ?>][<?= e($k) ?>]" value="<?= e((string) $r[$k]) ?>" inputmode="decimal" style="width:84px" aria-label="<?= e(LEVEL_LABEL[$lv] . ' ' . $k) ?>"></td><?php endforeach; ?></tr><?php endforeach; ?>
     </tbody></table></div>
@@ -353,6 +359,8 @@ endif; ?>
     <div class="grid g2"><?= f_text('level_grace_days', 'Grace period (days)', (string) $pol['grace_days'], null, ['inputmode' => 'numeric']) ?>
       <div class="field"><label>&nbsp;</label><label class="check"><input type="checkbox" name="level_one_step" value="yes" <?= $pol['one_step'] ? 'checked' : '' ?>><span>Drop one level at a time</span></label></div></div>
     <button class="btn" type="submit">Save level rules</button></form>
+<?php endif; ?>
+<?php if ($sec === 'paystack'): ?>
   <h2 id="s-paystack">Paystack <?= help('Lets you pay sellers and refund customers with one click. In Paystack open Settings → API Keys & Webhooks, copy your secret key and set the webhook address to ' . base_url() . '/api/paystack/webhook. In Settings → Preferences turn off "Confirm transfers before sending", or transfers wait for an OTP. Test with a sk_test_ key before using sk_live_.') ?></h2>
   <form method="post" action="/admin/paystack" data-keep class="card set" style="max-width:640px"><?= csrf_field() ?>
     <label class="check"><input type="checkbox" name="paystack_enabled" value="yes" <?= setting('paystack_enabled', '1') === '1' ? 'checked' : '' ?>><span>Use Paystack for payouts and refunds</span></label>
@@ -360,8 +368,12 @@ endif; ?>
     <?php if (paystack_key() !== ''): ?><label class="check"><input type="checkbox" name="paystack_clear_key" value="yes"><span>Remove the saved key</span></label><?php endif; ?>
     <p class="row"><button class="btn" type="submit">Save Paystack</button><button class="btn btn-outline" type="submit" name="action" value="test">Test connection</button></p>
   </form>
+<?php endif; ?>
+<?php if ($sec === 'backup'): ?>
   <h2 id="s-backup">Backup <?= help('Downloads a copy of all sellers, products, orders and balances. Do this weekly and before any update. Uploaded photos and documents are in the storage folder: download that from cPanel File Manager too. Keep backups private, they contain personal data.') ?></h2>
   <form method="post" action="/admin/backup" class="row" data-keep><?= csrf_field() ?><input type="password" name="password" placeholder="Your password" autocomplete="current-password" required style="max-width:240px"><button class="btn btn-outline" type="submit">Download database backup</button></form>
+<?php endif; ?>
+<?php if ($sec === 'connect'): ?>
   <h2 id="s-connect">Connect the marketplace <?= help('Paste these into WordPress under WooCommerce → Vendor Hub. Treat them like passwords.') ?></h2>
   <dl class="dl">
     <dt>Vendor Hub address</dt><dd><code><?= e(base_url()) ?></code></dd>
@@ -370,4 +382,5 @@ endif; ?>
     <dt>Webhook secret</dt><dd><code><?= e((string) setting('marketplace_webhook_secret', '')) ?></code>
       <form method="post" action="/admin/settings" style="display:inline" data-confirm="Create a new webhook secret? Sales stop arriving until you paste the new one."><?= csrf_field() ?><input type="hidden" name="action" value="regenerate"><input type="hidden" name="which" value="secret"><button class="btn btn-sm btn-ghost">New secret</button></form></dd>
   </dl>
+<?php endif; ?>
 <?php endif; ?>

@@ -201,14 +201,20 @@ function migrate_if_needed(): void
     $db = db();
     $have = (int) setting('schema_version', 0);
     if ($have >= SCHEMA_VERSION) return;
-    try {
-        $steps = migration_steps(); ksort($steps);
-        foreach ($steps as $v => $step) {
-            if ($v <= $have) continue;
+    $steps = migration_steps(); ksort($steps);
+    $failed = [];
+    // Each step stands alone: one that fails (say a data clean-up) must never block the structural steps after it.
+    foreach ($steps as $v => $step) {
+        if ($v <= $have) continue;
+        try {
             $step($db);
+        } catch (Throwable $e) {
+            $failed[] = $v;
+            log_error('Upgrade step ' . $v . ' failed: ' . $e->getMessage());
         }
-        set_setting('schema_version', (string) SCHEMA_VERSION);
-    } catch (Throwable $e) {
-        log_error('Upgrade failed: ' . $e->getMessage());
+    }
+    // Data clean-ups (18) are best effort and not retried on every request; anything else failing is retried next time.
+    if (!array_diff($failed, [18])) {
+        try { set_setting('schema_version', (string) SCHEMA_VERSION); } catch (Throwable $e) { log_error('Upgrade stamp failed: ' . $e->getMessage()); }
     }
 }

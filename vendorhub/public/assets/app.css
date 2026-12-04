@@ -1222,3 +1222,17 @@ button.biz-row{width:100%;border:0;font:inherit;text-align:left;color:inherit;cu
 .srow.on{background:var(--accent-soft)}
 form+.biz-row,.sheet-b form:has(.biz-row){margin:0 0 8px}
 .rows .srow{width:100%;border:0;background:var(--card);font:inherit;text-align:left;border-radius:16px;padding:12px 14px}
+
+/* desktop sidebar: every page in view, scrolls quietly in the primary colour */
+@media(min-width:900px){
+  body.app .app-side{gap:14px}
+  body.app .app-side .app-nav{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;align-content:start;margin:0 -8px 0 -4px;padding:0 8px 8px 4px;scrollbar-width:thin;scrollbar-color:transparent transparent;overscroll-behavior:contain}
+  body.app .app-side .app-nav:hover{scrollbar-color:var(--accent) transparent}
+  body.app .app-side .app-nav::-webkit-scrollbar{width:4px;background:transparent}
+  body.app .app-side .app-nav::-webkit-scrollbar-track{background:transparent}
+  body.app .app-side .app-nav::-webkit-scrollbar-thumb{background:transparent;border-radius:99px}
+  body.app .app-side .app-nav:hover::-webkit-scrollbar-thumb{background:var(--accent)}
+  .app-nav .nav-h{margin:14px 12px 4px;font-size:.66rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);opacity:.7}
+  body.app-desk-mode .app-nav a,body.app-desk-mode .app-nav button{height:40px}
+}
+@media(min-width:900px){body.app-desk-mode .app-back{display:none}}

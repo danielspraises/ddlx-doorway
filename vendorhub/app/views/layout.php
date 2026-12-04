@@ -70,9 +70,25 @@ $lockOn = $app && ($_COOKIE['vh_lock'] ?? '') === '1' && ($_COOKIE['vh_open'] ??
 <aside class="app-side" aria-label="Main">
   <a class="app-logo" href="<?= e($homeHref) ?>" aria-label="Vendor Hub home"><span class="brand-name">Vendor Hub<i>/</i></span></a>
   <nav class="app-nav">
-    <?php foreach ($tabsDef as $k => [$label, $href, $ic]): $bk = $desk ? ['reviews' => 'Reviews', 'orders' => 'Orders'][$k] ?? '' : ($k === 'orders' ? 'Returns' : '');
+    <?php foreach ($tabsDef as $k => [$label, $href, $ic]): if ($desk && $href === '') continue; $bk = $desk ? ['reviews' => 'Reviews', 'orders' => 'Orders'][$k] ?? '' : ($k === 'orders' ? 'Returns' : '');
         $bn = $desk ? ($k === 'reviews' ? (int) (($user['pending']['applications'] ?? 0) + ($user['pending']['verifications'] ?? 0) + ($user['pending']['products'] ?? 0)) : ($k === 'orders' ? (int) (($user['pending']['orders'] ?? 0) + ($user['pending']['returns'] ?? 0)) : 0)) : ($k === 'orders' ? (int) ($user['pending']['returns'] ?? 0) : 0);
         if ($href === ''): ?><button type="button" class="<?= $as['active'] === $k ? 'on' : '' ?>" data-sheet="more-sheet" aria-haspopup="dialog"><?= icon($ic) ?><span><?= e($label) ?></span></button><?php else: ?><a href="<?= e($href) ?>" class="<?= $as['active'] === $k ? 'on' : '' ?>"><?= icon($ic) ?><span><?= e($label) ?></span><?php if ($bk !== ''): ?><span class="badge-count<?= $bn > 0 ? '' : ' hidden' ?>" data-badge="<?= e($bk) ?>"><?= $bn ?></span><?php endif; ?></a><?php endif; ?><?php endforeach; ?>
+
+    <?php if ($desk): $curP = (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH); $curT = (string) ($_GET['tab'] ?? '');
+      $deskLink = static function (string $l, string $h, string $i, string $b) use ($user, $curP, $curT): string {
+        $pp = (string) parse_url($h, PHP_URL_PATH); parse_str((string) parse_url($h, PHP_URL_QUERY), $qq);
+        $on = $pp === $curP && (string) ($qq['tab'] ?? '') === $curT; $n = $b !== '' ? (int) ($user['pending'][$b] ?? 0) : 0;
+        return '<a href="' . e($h) . '" class="' . ($on ? 'on' : '') . '">' . icon($i) . '<span>' . e($l) . '</span>' . ($n > 0 ? '<span class="badge-count">' . $n . '</span>' : '') . '</a>';
+      };
+      foreach (desk_groups($user) as [$gl, $gi]): ?>
+    <?php if ($gl !== ''): ?><span class="nav-h"><?= e($gl) ?></span><?php endif; ?>
+    <?php foreach ($gi as [$ml, $mh, $mi, $mb]) echo $deskLink($ml, $mh, $mi, $mb); ?>
+    <?php endforeach; ?>
+    <span class="nav-h">Account</span>
+    <?php if (($user['stage'] ?? '') === 'verified'): ?><a href="/seller?tab=overview" data-nonav><?= icon('store') ?><span>Seller view</span></a><?php endif; ?>
+    <a href="/account/security" class="<?= $curP === '/account/security' ? 'on' : '' ?>"><?= icon('shield') ?><span>Security</span></a>
+    <button type="button" data-lock-setup><?= icon('lock') ?><span>App lock</span></button>
+    <?php endif; ?>
   </nav>
   <?php if (!$desk && app_desk_link($user) !== ''): ?><a class="app-desk" href="<?= e(app_desk_link($user)) ?>"><?= icon('cog') ?><span>Admin desk</span></a><?php endif; ?>
   <div class="app-me"><span class="avatar"><?= e(strtoupper(substr($myStore, 0, 1))) ?></span><span class="who"><?= e($myStore) ?></span>

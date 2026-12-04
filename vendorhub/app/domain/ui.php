@@ -370,6 +370,21 @@ function desk_more(array $u): array
     return $m;
 }
 
+// Desktop sidebar: every desk page in view, grouped. Mobile keeps the five tabs and the More sheet.
+function desk_groups(array $u): array
+{
+    $by = [];
+    foreach (desk_more($u) as $m) $by[$m[0]] = $m;
+    $take = static function (array $names) use ($by): array { $o = []; foreach ($names as $n) if (isset($by[$n])) $o[] = $by[$n]; return $o; };
+    return array_values(array_filter([
+        ['', $take(['Messages'])],
+        ['Money', $take(['Payouts', 'Customer refunds'])],
+        ['Marketing', $take(['Sales', 'Discount codes', 'Promo and QR'])],
+        ['Catalog', $take(['Categories'])],
+        ['System', $take(['Staff', 'Activity', 'Legal pages', 'Settings'])],
+    ], static fn ($g) => $g[1] !== []));
+}
+
 function desk_state(string $path, string $tab, array $u): array
 {
     $home = desk_home($u);

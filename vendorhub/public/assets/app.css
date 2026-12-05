@@ -830,8 +830,6 @@ body.app .viewas{border-radius:0}
 .app-tabs a svg{width:22px;height:22px}
 .app-tabs a.on{background:var(--accent-soft);color:var(--accent-text)}
 .app-tabs .badge-count{position:absolute;top:-4px;right:-10px;margin:0;min-width:16px;height:16px;font-size:.6rem}
-body.app.app-sub .app-tabs{display:none}
-body.app.app-sub .app-main{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
 
 /* pills and chips */
 .pills,.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 14px;padding:2px 16px}
@@ -1259,4 +1257,10 @@ body.app-desk-mode .app-main h2{font-size:1.02rem;margin:22px 0 10px}
   body.app-desk-mode .app-me .avatar{background:#fff;color:var(--accent-text)}
   body.app .app-side .app-nav:hover{scrollbar-color:rgba(255,255,255,.45) transparent}
   body.app .app-side .app-nav:hover::-webkit-scrollbar-thumb{background:rgba(255,255,255,.45)}
+}
+
+/* the tab bar is on every signed-in page, so sticky save bars sit above it */
+@media(max-width:899px){
+  body.app .savebar{bottom:calc(78px + env(safe-area-inset-bottom))}
+  body.app .app-main{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 }

@@ -312,7 +312,7 @@ function app_mode(?array $u): string
     if ($desk && $admin) return 'desk';
     if ($seller && !$admin) return 'seller';
     if ($desk && !$seller) return 'desk';
-    return '';
+    return 'seller';
 }
 
 function app_shell_on(?array $u): bool
